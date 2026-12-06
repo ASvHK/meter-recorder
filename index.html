@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; media-src 'self' blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>メーター記録｜カメラ検証</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/camera.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>メーター記録</h1>
+      <p>カメラ技術検証版 Ver.0.0.1</p>
+    </header>
+    <section>
+      <h2>撮影</h2>
+      <div class="buttons">
+        <button id="start" class="primary">カメラ起動</button>
+        <button id="stop" disabled>停止</button>
+      </div>
+      <label for="camera">使用するカメラ</label>
+      <select id="camera" disabled><option value="">背面カメラ（自動選択）</option></select>
+      <div id="stage">
+        <video id="video" autoplay muted playsinline></video>
+        <div id="guide" hidden></div>
+        <p id="placeholder">カメラを起動してください</p>
+      </div>
+      <p class="hint">数字を白い枠の中に収めてください。</p>
+      <div class="heading"><label for="zoom">カメラズーム</label><output id="zoomValue">未確認</output></div>
+      <input id="zoom" type="range" min="1" max="1" step="0.1" value="1" disabled>
+      <div class="buttons">
+        <button id="water" disabled>水量：1倍</button>
+        <button id="electric" disabled>電気：9倍</button>
+      </div>
+      <button id="capture" class="primary full" disabled>ガイド枠内を撮影</button>
+      <p id="status" role="status" aria-live="polite">待機中</p>
+    </section>
+    <section>
+      <h2>撮影結果</h2>
+      <p id="empty">まだ撮影していません。</p>
+      <img id="photo" alt="撮影結果" hidden>
+      <p id="photoInfo"></p>
+      <div class="buttons">
+        <button id="expand" disabled>拡大表示</button>
+        <button id="discard" disabled>画像を破棄</button>
+      </div>
+    </section>
+    <section>
+      <h2>技術情報</h2>
+      <dl>
+        <dt>接続環境</dt><dd id="secure">—</dd>
+        <dt>カメラ名</dt><dd id="cameraName">—</dd>
+        <dt>ズーム範囲</dt><dd id="rangeInfo">—</dd>
+        <dt>指定倍率</dt><dd id="requestedZoom">—</dd>
+        <dt>取得倍率</dt><dd id="actualZoom">—</dd>
+        <dt>映像解像度</dt><dd id="videoSize">—</dd>
+        <dt>切り出し解像度</dt><dd id="cropSize">—</dd>
+      </dl>
+      <p class="hint">Web APIの倍率は標準カメラの倍率と一致しない場合があります。</p>
+    </section>
+    <footer>検証版：画像はメモリ内のみ。外部送信・位置情報取得・写真アプリへの保存は行いません。再読み込みで画像は消えます。</footer>
+  </main>
+  <dialog id="viewer" aria-label="撮影画像の拡大表示">
+    <div class="buttons">
+      <button id="smaller">縮小</button>
+      <output id="viewerZoom">1倍</output>
+      <button id="larger">拡大</button>
+      <button id="closeViewer">閉じる</button>
+    </div>
+    <div id="viewerScroll"><img id="viewerPhoto" alt="拡大した撮影結果"></div>
+  </dialog>
+</body>
+</html>

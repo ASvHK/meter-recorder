@@ -1,0 +1,11 @@
+# 検証写真を誤って登録しないための補助（完全な漏えい防止ではない）
+*.jpg
+*.jpeg
+*.heic
+*.heif
+*.webp
+*.png
+test-photos/
+local/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,168 @@
+/* 白基調の技術検証画面 */
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  background: #f5f6f7;
+  color: #26313a;
+  font: 16px/1.5 system-ui, -apple-system, sans-serif;
+}
+
+main {
+  width: min(100%, 600px);
+  margin: auto;
+  padding: 16px 12px calc(20px + env(safe-area-inset-bottom));
+}
+
+h1 {
+  margin: 0;
+  font-size: 24px;
+}
+
+h2 {
+  margin: 0 0 12px;
+  font-size: 18px;
+}
+
+p {
+  margin: 8px 0;
+}
+
+header p, .hint, footer {
+  color: #59636d;
+  font-size: 13px;
+}
+
+section {
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid #dce0e4;
+  border-radius: 8px;
+  background: white;
+}
+
+button, select, input {
+  font: inherit;
+}
+
+button, select {
+  min-height: 44px;
+  padding: 8px;
+  color: inherit;
+  background: white;
+  border: 1px solid #bfc6cc;
+  border-radius: 6px;
+}
+
+button:disabled, select:disabled {
+  opacity: .45;
+}
+
+.primary {
+  color: white;
+  background: #334b5e;
+  border-color: #334b5e;
+}
+
+.buttons, .heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.buttons button {
+  flex: 1;
+}
+
+select, input[type="range"], .full {
+  width: 100%;
+}
+
+select {
+  margin: 4px 0 12px;
+}
+
+/* 映像全体を表示し、余白の内側にガイドを配置する。 */
+#stage {
+  position: relative;
+  height: clamp(200px, 42dvh, 380px);
+  overflow: hidden;
+  border-radius: 6px;
+  background: #171d22;
+}
+
+video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+#guide {
+  position: absolute;
+  border: 2px solid white;
+  box-shadow: 0 0 0 1000px rgba(0, 0, 0, .42);
+  pointer-events: none;
+}
+
+#placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: white;
+}
+
+#photo {
+  display: block;
+  width: 100%;
+}
+
+#status {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: minmax(110px, 1fr) minmax(0, 1fr);
+  gap: 8px;
+  font-size: 13px;
+}
+
+dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+dialog {
+  width: calc(100% - 16px);
+  max-width: 700px;
+  border: 1px solid #bfc6cc;
+  border-radius: 8px;
+  padding: 10px;
+}
+
+dialog::backdrop {
+  background: rgba(0, 0, 0, .65);
+}
+
+#viewerScroll {
+  overflow: auto;
+  max-height: 70dvh;
+  background: #eee;
+}
+
+#viewerPhoto {
+  display: block;
+  height: auto;
+  max-width: none;
+}
