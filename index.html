@@ -4,73 +4,88 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; media-src 'self' blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>メーター記録｜カメラ検証</title>
+  <meta name="theme-color" content="#ffffff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; media-src 'self' blob:; connect-src 'none'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>メーター記録</title>
   <link rel="stylesheet" href="css/style.css">
-  <script src="js/camera.js" defer></script>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <script type="module" src="js/main.js"></script>
 </head>
 <body>
-  <main>
-    <header>
-      <h1>メーター記録</h1>
-      <p>カメラ技術検証版 Ver.0.0.1</p>
+  <main class="app">
+    <header class="header">
+      <div><h1>メーター記録</h1><span class="version">Ver.0.1</span></div>
+      <time id="today"></time>
     </header>
-    <section>
-      <h2>撮影</h2>
-      <div class="buttons">
-        <button id="start" class="primary">カメラ起動</button>
-        <button id="stop" disabled>停止</button>
+    <p id="warning" class="warning" role="alert" hidden></p>
+    <p id="storageError" class="warning" role="alert" hidden></p>
+    <section id="cameraPage" class="page camera-page" aria-label="撮影">
+      <div class="meter-switch" aria-label="撮影対象">
+        <button id="water" type="button" aria-pressed="true">水量 <span id="waterMark">未撮影</span></button>
+        <button id="electric" type="button" aria-pressed="false">電気 <span id="electricMark">未撮影</span></button>
       </div>
-      <label for="camera">使用するカメラ</label>
-      <select id="camera" disabled><option value="">背面カメラ（自動選択）</option></select>
-      <div id="stage">
+      <div id="stage" class="stage">
         <video id="video" autoplay muted playsinline></video>
-        <div id="guide" hidden></div>
-        <p id="placeholder">カメラを起動してください</p>
+        <div id="guide" class="guide" hidden></div>
+        <div id="placeholder" class="placeholder"><button id="start" type="button" class="primary">カメラ起動</button></div>
       </div>
-      <p class="hint">数字を白い枠の中に収めてください。</p>
-      <div class="heading"><label for="zoom">カメラズーム</label><output id="zoomValue">未確認</output></div>
-      <input id="zoom" type="range" min="1" max="1" step="0.1" value="1" disabled>
-      <div class="buttons">
-        <button id="water" disabled>水量：1倍</button>
-        <button id="electric" disabled>電気：9倍</button>
-      </div>
-      <button id="capture" class="primary full" disabled>ガイド枠内を撮影</button>
-      <p id="status" role="status" aria-live="polite">待機中</p>
-    </section>
-    <section>
-      <h2>撮影結果</h2>
-      <p id="empty">まだ撮影していません。</p>
-      <img id="photo" alt="撮影結果" hidden>
-      <p id="photoInfo"></p>
-      <div class="buttons">
-        <button id="expand" disabled>拡大表示</button>
-        <button id="discard" disabled>画像を破棄</button>
+      <div class="camera-controls">
+        <div class="zoom-line"><label for="zoom">倍率</label><input id="zoom" type="range" min="1" max="1" value="1" disabled><output id="zoomValue">—</output></div>
+        <div class="shoot-row">
+          <button id="settings" type="button">設定</button>
+          <button id="capture" type="button" class="primary" disabled>撮影</button>
+          <button id="stop" type="button" disabled>停止</button>
+        </div>
+        <p id="status" class="status" role="status" aria-live="polite">カメラを起動してください。</p>
       </div>
     </section>
-    <section>
-      <h2>技術情報</h2>
-      <dl>
-        <dt>接続環境</dt><dd id="secure">—</dd>
-        <dt>カメラ名</dt><dd id="cameraName">—</dd>
-        <dt>ズーム範囲</dt><dd id="rangeInfo">—</dd>
-        <dt>指定倍率</dt><dd id="requestedZoom">—</dd>
-        <dt>取得倍率</dt><dd id="actualZoom">—</dd>
-        <dt>映像解像度</dt><dd id="videoSize">—</dd>
-        <dt>切り出し解像度</dt><dd id="cropSize">—</dd>
-      </dl>
-      <p class="hint">Web APIの倍率は標準カメラの倍率と一致しない場合があります。</p>
+    <section id="recordPage" class="page record-page" aria-label="記録確認" hidden>
+      <div class="record-date"><span>記録対象日</span><strong id="recordDate">—</strong><span id="recordCount"></span></div>
+      <article class="record-card" id="waterCard">
+        <div class="record-heading"><h2>水量メーター</h2><span id="waterTime">未撮影</span></div>
+        <button id="waterPhotoButton" class="photo-frame" type="button" disabled aria-label="水量メーター写真を拡大"><img id="waterPhoto" alt="水量メーターの写真" hidden><span id="waterEmpty">写真がありません</span></button>
+        <div class="record-actions"><button id="waterRetake" type="button">撮影する</button></div>
+      </article>
+      <article class="record-card" id="electricCard">
+        <div class="record-heading"><h2>電気メーター</h2><span id="electricTime">未撮影</span></div>
+        <button id="electricPhotoButton" class="photo-frame" type="button" disabled aria-label="電気メーター写真を拡大"><img id="electricPhoto" alt="電気メーターの写真" hidden><span id="electricEmpty">写真がありません</span></button>
+        <div class="record-actions"><button id="electricRetake" type="button">撮影する</button></div>
+      </article>
+      <button id="discard" type="button" class="primary" disabled>記入完了・写真を破棄</button>
+      <p id="recordStatus" class="status" role="status" aria-live="polite"></p>
     </section>
-    <footer>検証版：画像はメモリ内のみ。外部送信・位置情報取得・写真アプリへの保存は行いません。再読み込みで画像は消えます。</footer>
+    <nav class="tabs" aria-label="画面切り替え">
+      <button id="cameraTab" type="button" aria-pressed="true">撮影</button>
+      <button id="recordTab" type="button" aria-pressed="false">記録確認 <span id="tabCount">0/2</span></button>
+    </nav>
   </main>
-  <dialog id="viewer" aria-label="撮影画像の拡大表示">
-    <div class="buttons">
-      <button id="smaller">縮小</button>
-      <output id="viewerZoom">1倍</output>
-      <button id="larger">拡大</button>
-      <button id="closeViewer">閉じる</button>
-    </div>
-    <div id="viewerScroll"><img id="viewerPhoto" alt="拡大した撮影結果"></div>
+  <dialog id="review" aria-labelledby="reviewTitle">
+    <h2 id="reviewTitle">撮影結果の確認</h2>
+    <button id="draftExpand" class="review-photo" type="button" aria-label="撮影した写真を拡大"><img id="draftPhoto" alt="撮影した写真"></button>
+    <p id="draftInfo" class="hint"></p>
+    <p id="reviewStatus" class="status" role="status"></p>
+    <div class="dialog-actions"><button id="retake" type="button">撮り直す</button><button id="accept" class="primary" type="button">この写真を使う</button></div>
+    <button id="cancelDraft" type="button" class="full">キャンセル（元の写真を保持）</button>
+  </dialog>
+  <dialog id="settingsDialog" aria-labelledby="settingsTitle">
+    <h2 id="settingsTitle">カメラ設定</h2>
+    <label for="cameraSelect">使用するカメラ</label>
+    <select id="cameraSelect" disabled><option value="">背面カメラ（自動選択）</option></select>
+    <dl><dt>使用中</dt><dd id="cameraName">—</dd><dt>対応倍率</dt><dd id="rangeInfo">—</dd><dt>取得倍率</dt><dd id="actualZoom">—</dd><dt>映像解像度</dt><dd id="videoSize">—</dd><dt>切り出し解像度</dt><dd id="cropSize">—</dd><dt>オフライン準備</dt><dd id="offlineStatus">確認中</dd></dl>
+    <p class="hint">カメラと倍率は水量・電気ごとに記憶します。カメラ停止中は起動してから変更してください。</p>
+    <button id="closeSettings" class="full" type="button">閉じる</button>
+  </dialog>
+  <dialog id="viewer" aria-label="写真拡大">
+    <div class="viewer-controls"><button id="smaller" type="button">縮小</button><output id="viewerZoom">1倍</output><button id="larger" type="button">拡大</button><button id="closeViewer" type="button">閉じる</button></div>
+    <div id="viewerScroll" class="viewer-scroll"><img id="viewerPhoto" alt="拡大写真"></div>
+  </dialog>
+  <dialog id="discardDialog" aria-labelledby="discardTitle">
+    <h2 id="discardTitle">写真を破棄しますか？</h2>
+    <p id="discardMessage"></p>
+    <p class="hint">破棄した写真は復元できません。カメラと倍率の設定は残ります。</p>
+    <div class="dialog-actions"><button id="cancelDiscard" type="button">キャンセル</button><button id="confirmDiscard" class="danger" type="button">破棄する</button></div>
   </dialog>
 </body>
 </html>

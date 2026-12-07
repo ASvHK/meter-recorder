@@ -9,3 +9,8 @@ test-photos/
 local/
 .DS_Store
 Thumbs.db
+
+# アプリ自身のアイコンのみ登録
+!icons/icon-192.png
+!icons/icon-512.png
+!icons/apple-touch-icon.png
